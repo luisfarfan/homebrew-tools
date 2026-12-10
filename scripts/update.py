@@ -7,7 +7,7 @@ Standard library only. For every product this:
    against the matching GitHub release when it exists);
 2. requires every expected asset to be present;
 3. downloads the pinned asset and checks its sha256 against SHA256SUMS (per-file
-   ``.sha256`` only for forjen < 0.6.0), the GitHub asset digest and, for rein, PyPI;
+   ``.sha256`` only for forjen < 0.7.0), the GitHub asset digest and, for rein, PyPI;
 4. verifies the GitHub build-provenance attestation with ``gh attestation verify``
    whenever one exists, and refuses when one is mandatory but missing;
 5. refuses downgrades and ignores pre-releases and drafts;
@@ -75,8 +75,8 @@ PRODUCTS = (
         repo="luisfarfan/forjen",
         tag="v{version}",
         asset="forjen-v{version}-aarch64-apple-darwin.tar.gz",
-        sums_from="0.6.0",
-        attest_from="0.6.0",
+        sums_from="0.7.0",
+        attest_from="0.7.0",
     ),
     Product(
         name="aegis",
@@ -91,7 +91,7 @@ PRODUCTS = (
         kind="formula",
         path="Formula/rein.rb",
         repo="luisfarfan/rein-agentic-kit",
-        tag="v{version}",
+        tag="rein--v{version}",
         asset="rein_agentic_kit-{version}.tar.gz",
         extra_assets=("rein_agentic_kit-{version}-py3-none-any.whl",),
         sums_from="3.1.0",
@@ -359,7 +359,7 @@ def check(product: Product, root: Path, net: Net, workdir: Path) -> tuple:
         if sums_required or "SHA256SUMS" in assets:
             sums_asset = "SHA256SUMS"
         elif name + ".sha256" in assets or not pypi:
-            sums_asset = name + ".sha256"  # legacy per-file checksum (forjen < 0.6.0)
+            sums_asset = name + ".sha256"  # legacy per-file checksum (forjen < 0.7.0)
         if sums_asset:
             expected.append(sums_asset)
     missing = [a for a in expected if a not in assets]

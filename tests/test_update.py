@@ -206,9 +206,9 @@ class UpdaterTest(unittest.TestCase):
         self.assertEqual(res.status, "updated", res.detail)
         self.assertIn("v0.5.1/" + name, after)
 
-    def test_forjen_060_requires_sums_and_attestation(self):
-        name = "forjen-v0.6.0-aarch64-apple-darwin.tar.gz"
-        self.net.add_release("luisfarfan/forjen", "v0.6.0", [name, name + ".sha256"], sums=f"{DIGEST}  {name}\n")
+    def test_forjen_070_requires_sums_and_attestation(self):
+        name = "forjen-v0.7.0-aarch64-apple-darwin.tar.gz"
+        self.net.add_release("luisfarfan/forjen", "v0.7.0", [name, name + ".sha256"], sums=f"{DIGEST}  {name}\n")
         res, _, _ = self.run_one(FORJEN)
         self.assertEqual(res.status, "refused")
         self.assertIn("missing assets: SHA256SUMS", res.detail)
@@ -254,13 +254,13 @@ class UpdaterTest(unittest.TestCase):
         self.pypi("3.1.0")
         res, _, _ = self.run_one(REIN)
         self.assertEqual(res.status, "refused")
-        self.assertIn("GitHub release v3.1.0 not found", res.detail)
+        self.assertIn("GitHub release rein--v3.1.0 not found", res.detail)
 
     def test_rein_310_cross_checked_and_attested(self):
         self.pypi("3.1.0")
         sdist, wheel = "rein_agentic_kit-3.1.0.tar.gz", "rein_agentic_kit-3.1.0-py3-none-any.whl"
         self.net.add_release(
-            "luisfarfan/rein-agentic-kit", "v3.1.0", [sdist, wheel, "SHA256SUMS"], sums=f"{DIGEST}  {sdist}\n"
+            "luisfarfan/rein-agentic-kit", "rein--v3.1.0", [sdist, wheel, "SHA256SUMS"], sums=f"{DIGEST}  {sdist}\n"
         )
         self.net.attested.add(DIGEST)
         res, _, after = self.run_one(REIN)

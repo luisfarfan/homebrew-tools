@@ -92,11 +92,11 @@ no other secrets. `scripts/update.py` (Python standard library only) adopts a re
   with the GitHub release of the same version;
 - **every expected asset** is present (the archive or app zip, `SHA256SUMS`; for `rein` also the
   sdist and wheel on GitHub from 3.1.0);
-- the downloaded file's **sha256** matches `SHA256SUMS` (forjen before 0.6.0: the per-file
+- the downloaded file's **sha256** matches `SHA256SUMS` (forjen before 0.7.0: the per-file
   `.sha256`), the digest GitHub records for the asset, and for `rein` the digest PyPI publishes;
 - its **build-provenance attestation** verifies with
   `gh attestation verify <file> --repo <repo> --signer-repo <repo> --source-ref refs/tags/<tag> --deny-self-hosted-runners`.
-  The attestation is mandatory for aegis and AEGIS Studio, forjen 0.6.0 and later, rein 3.1.0 and
+  The attestation is mandatory for aegis and AEGIS Studio, forjen 0.7.0 and later, rein 3.1.0 and
   later, and FORJEN Desktop; any attestation that exists is always verified.
 
 Then, on an Apple Silicon runner, the changed items must pass `brew style`,
