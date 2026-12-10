@@ -3,8 +3,8 @@ class Rein < Formula
 
   desc "Stack-aware agentic development flow for Claude Code"
   homepage "https://github.com/luisfarfan/rein-agentic-kit"
-  url "https://files.pythonhosted.org/packages/7f/cf/042104c4e64f793a011ce85bbb1286a73435bd8351ea32b1f5c644235ce3/rein_agentic_kit-3.1.0.tar.gz"
-  sha256 "f62e261a2b3e99ea5756b2b24e7b4fb2c77c399830f32f1376345a88adfc41df"
+  url "https://files.pythonhosted.org/packages/cd/98/0a5b521616c695690750742a92eba0ddc95e40429049766a4cc57700783b/rein_agentic_kit-3.2.0.tar.gz"
+  sha256 "6044eb0fb64d2c847421dd4bfef480641383e7fe4ef5c9f50a727c66381cd050"
   license "MIT"
 
   livecheck do
