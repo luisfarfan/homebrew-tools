@@ -43,7 +43,7 @@ jobs:
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           # setup-homebrew resets this checkout when it wires the tap: keep the verified files aside.
           mkdir -p "$RUNNER_TEMP/verified"
-          cp -R Formula Casks pending "$RUNNER_TEMP/verified/"
+          for d in Formula Casks pending; do if [ -d "$d" ]; then cp -R "$d" "$RUNNER_TEMP/verified/"; fi; done
           python3 -I - "$RUNNER_TEMP/summary.json" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
           s = json.load(open(sys.argv[1]))
@@ -65,10 +65,10 @@ jobs:
           TAP="$(brew --repository luisfarfan/tools)"
           for d in Formula Casks pending; do
             rm -rf "${GITHUB_WORKSPACE:?}/$d"
-            cp -R "$RUNNER_TEMP/verified/$d" "$GITHUB_WORKSPACE/$d"
+            if [ -d "$RUNNER_TEMP/verified/$d" ]; then cp -R "$RUNNER_TEMP/verified/$d" "$GITHUB_WORKSPACE/$d"; fi
             if [ "$(cd "$TAP" && pwd -P)" != "$(cd "$GITHUB_WORKSPACE" && pwd -P)" ]; then
               rm -rf "${TAP:?}/$d"
-              cp -R "$RUNNER_TEMP/verified/$d" "$TAP/$d"
+              if [ -d "$RUNNER_TEMP/verified/$d" ]; then cp -R "$RUNNER_TEMP/verified/$d" "$TAP/$d"; fi
             fi
           done
           python3 -I - "$RUNNER_TEMP/summary.json" "$TAP" <<'PY'
@@ -127,7 +127,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A Formula Casks pending
+          git add -A Formula Casks
+          if [ -d pending ] || git ls-files --error-unmatch pending >/dev/null 2>&1; then git add -A pending; fi
           git commit -m "update: $MESSAGE" -m "Verified by scripts/update.py and brew style/audit/install/test on macos-15 (arm64)."
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
 
