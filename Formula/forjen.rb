@@ -5,9 +5,11 @@ class Forjen < Formula
   sha256 "adf59f839f6ca23af856964cb1af3fa4cb515e6432e0c513f0ee5578b6c60e2d"
   license "Apache-2.0"
 
+  # desktop-v* tags in the same repository belong to the forjen-desktop cask
   livecheck do
     url :stable
-    strategy :github_latest
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+    strategy :github_releases
   end
 
   depends_on arch: :arm64

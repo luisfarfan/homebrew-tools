@@ -113,7 +113,7 @@ PRODUCTS = (
         repo="luisfarfan/forjen",
         tag="desktop-v{version}",
         asset="FORJEN-Desktop-{version}-aarch64-apple-darwin.app.zip",
-        template="pending/forjen-desktop.rb",
+        template="pending/forjen-desktop.rb.in",
     ),
 )
 

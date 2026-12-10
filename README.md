@@ -20,6 +20,11 @@ brew install --cask luisfarfan/tools/aegis-studio
 
 Each tool is independent: install only the ones you need.
 
+Homebrew 6 and later load third-party taps only when trusted
+([Tap Trust](https://docs.brew.sh/Tap-Trust)). Installing a fully qualified name such as
+`luisfarfan/tools/aegis` trusts that item. To use short names (`brew install aegis`), or if Homebrew
+refuses to load an item, trust the tap once: `brew trust luisfarfan/tools`.
+
 ### AEGIS isolation
 
 The AEGIS gateway can run as a hidden custodian user so that agents running as you cannot reach the
