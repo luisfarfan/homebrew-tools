@@ -1,6 +1,6 @@
 cask "aegis-studio" do
-  version "2.2.0"
-  sha256 "daa4d1a46732dcedcf39f2ae5c9761f6dbf44a6afbc2253523e201b705715f23"
+  version "2.3.0"
+  sha256 "1ced3c0ba8a4d7a003dc2f35c9090cb2087f70d06db54421db608ba471a502b5"
 
   url "https://github.com/luisfarfan/aegis/releases/download/v#{version}/AEGIS-Studio-#{version}-aarch64-apple-darwin.app.zip"
   name "AEGIS Studio"

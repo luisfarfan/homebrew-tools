@@ -1,8 +1,8 @@
 class Aegis < Formula
   desc "Secret and configuration custodian for AI coding agents"
   homepage "https://github.com/luisfarfan/aegis"
-  url "https://github.com/luisfarfan/aegis/releases/download/v2.2.0/aegis-2.2.0-aarch64-apple-darwin.tar.gz"
-  sha256 "b2c220c8ac6e5793130dcef6cb60eb0299d9c8cf20f91b25826f899ea4b1e0ba"
+  url "https://github.com/luisfarfan/aegis/releases/download/v2.3.0/aegis-2.3.0-aarch64-apple-darwin.tar.gz"
+  sha256 "5a8d3fa3414c99a602f33318e66fc48a33a5aae6b19b12d7f5e8069e2eaf6564"
   license "Apache-2.0"
 
   livecheck do
