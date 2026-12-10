@@ -41,6 +41,9 @@ jobs:
           python3 -I scripts/update.py --summary "$RUNNER_TEMP/summary.json" || rc=$?
           if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then exit "$rc"; fi
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          # setup-homebrew resets this checkout when it wires the tap: keep the verified files aside.
+          mkdir -p "$RUNNER_TEMP/verified"
+          cp -R Formula Casks pending "$RUNNER_TEMP/verified/"
           python3 -I - "$RUNNER_TEMP/summary.json" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
           s = json.load(open(sys.argv[1]))
@@ -55,6 +58,29 @@ jobs:
       - name: Set up Homebrew
         if: steps.update.outputs.changed
         uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+
+      - name: Restore the verified files into the tap
+        if: steps.update.outputs.changed
+        run: |
+          TAP="$(brew --repository luisfarfan/tools)"
+          for d in Formula Casks pending; do
+            rm -rf "${GITHUB_WORKSPACE:?}/$d"
+            cp -R "$RUNNER_TEMP/verified/$d" "$GITHUB_WORKSPACE/$d"
+            if [ "$(cd "$TAP" && pwd -P)" != "$(cd "$GITHUB_WORKSPACE" && pwd -P)" ]; then
+              rm -rf "${TAP:?}/$d"
+              cp -R "$RUNNER_TEMP/verified/$d" "$TAP/$d"
+            fi
+          done
+          python3 -I - "$RUNNER_TEMP/summary.json" "$TAP" <<'PY'
+          import json, pathlib, sys
+          summary, tap = json.load(open(sys.argv[1])), pathlib.Path(sys.argv[2])
+          for c in summary["changed"]:
+              text = (tap / c["path"]).read_text()
+              if c["to"] not in text:
+                  sys.exit(f"{c['path']} in the tap does not carry the verified {c['to']}")
+              print(f"tap has {c['name']} {c['to']}")
+          PY
+          git -C "$GITHUB_WORKSPACE" status --short
 
       - name: Trust this tap
         if: steps.update.outputs.changed
@@ -85,6 +111,9 @@ jobs:
           for f in $FORMULAE; do
             brew install --formula "$f"
             brew test "$f"
+            want=$(python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); print(next(c["to"] for c in s["changed"] if "luisfarfan/tools/"+c["name"]==sys.argv[2]))' "$RUNNER_TEMP/summary.json" "$f")
+            got=$(brew list --versions "$f")
+            grep -qw "$want" <<< "$got" || { echo "::error::$f installed $got, expected $want"; exit 1; }
           done
           for c in $CASKS; do
             brew install --cask "$c"
