@@ -81,8 +81,17 @@ class UpdaterTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         for d in ("Formula", "Casks", "pending"):
             shutil.copytree(TAP / d, self.tmp / d)
+        # The tests reason from fixed baselines, not from whatever the live tap pins today.
+        self.pin(FORJEN, "0.5.0", "https://github.com/luisfarfan/forjen/releases/download/v0.5.0/forjen-v0.5.0-aarch64-apple-darwin.tar.gz")
+        self.pin(AEGIS, "2.2.0", "https://github.com/luisfarfan/aegis/releases/download/v2.2.0/aegis-2.2.0-aarch64-apple-darwin.tar.gz")
+        self.pin(REIN, "3.0.0", "https://files.pythonhosted.org/packages/8e/35/969459c666739d1ac78ee6d1f81c7cf7d6806061949f48c992440fcb1bb6/rein_agentic_kit-3.0.0.tar.gz")
+        self.pin(STUDIO, "2.2.0", None)
         self.net = FakeNet()
         self.log = []
+
+    def pin(self, product, version, url):
+        path = self.tmp / product.path
+        path.write_text(update.render(product, path.read_text(), version, url, "0" * 64))
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
