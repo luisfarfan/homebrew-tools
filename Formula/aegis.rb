@@ -28,13 +28,13 @@ class Aegis < Formula
       Homebrew never touches them: not on upgrade, not on uninstall.
 
       Separate-user isolation (recommended when AI agents run as your user):
-      the gateway service runs as a hidden custodian user and must execute a
-      root-owned binary, so it cannot use the Homebrew copy (owned by you).
-      Install a root-owned copy outside Homebrew and set isolation up from it:
-        sudo install -o root -g wheel -m 0755 "#{opt_bin}/aegis" /usr/local/bin/aegis
-        sudo /usr/local/bin/aegis isolation setup --apply
-      Re-run both commands after every `brew upgrade aegis`, so the gateway runs
-      the same version as the CLI. Without --apply the setup only prints its plan.
+        sudo "#{opt_bin}/aegis" isolation setup --apply
+      The gateway runs a root-owned copy in /usr/local/libexec/aegis, which setup
+      downloads and verifies as root (it never copies this user-owned binary).
+      After every `brew upgrade aegis`, refresh that copy and restart the gateway:
+        sudo "#{opt_bin}/aegis" isolation refresh --apply
+      `aegis doctor` reports when the gateway runs a different version than the CLI.
+      Without --apply both commands only print their plan.
       See https://github.com/luisfarfan/aegis/blob/main/docs/isolation.md
     EOS
   end

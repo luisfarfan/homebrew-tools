@@ -28,14 +28,15 @@ refuses to load an item, trust the tap once: `brew trust luisfarfan/tools`.
 ### AEGIS isolation
 
 The AEGIS gateway can run as a hidden custodian user so that agents running as you cannot reach the
-vault. That service must execute a root-owned binary, so it does not use the Homebrew copy:
+vault. That service runs a root-owned copy in `/usr/local/libexec/aegis`, which setup downloads and
+verifies as root (it never copies the user-owned Homebrew binary):
 
 ```bash
-sudo install -o root -g wheel -m 0755 "$(brew --prefix)/opt/aegis/bin/aegis" /usr/local/bin/aegis
-sudo /usr/local/bin/aegis isolation setup --apply
+sudo "$(brew --prefix)/opt/aegis/bin/aegis" isolation setup --apply     # once
+sudo "$(brew --prefix)/opt/aegis/bin/aegis" isolation refresh --apply   # after every brew upgrade aegis
 ```
 
-Run both again after every `brew upgrade aegis`. `brew info aegis` repeats this.
+`aegis doctor` reports when the gateway runs another version than the CLI. `brew info aegis` repeats this.
 
 ## Upgrade
 
@@ -62,7 +63,7 @@ Uninstalling removes only what Homebrew installed. Your data stays where it is:
 | Tool | Data that is kept |
 | --- | --- |
 | forjen | harness files in your repositories, its machine state in `$XDG_STATE_HOME/forjen` (default `~/.local/state/forjen`), local packs |
-| aegis | the vault, identities and settings in `~/.local/share/aegis` (or `$AEGIS_HOME`), the macOS Keychain item "aegis", and with isolation `/var/aegis` plus the root-owned `/usr/local/bin/aegis` (remove it with `sudo /usr/local/bin/aegis isolation remove --apply`, which still keeps the vault) |
+| aegis | the vault, identities and settings in `~/.local/share/aegis` (or `$AEGIS_HOME`), the macOS Keychain item "aegis", and with isolation `/var/aegis` plus the root-owned copy in `/usr/local/libexec/aegis` (remove it with `sudo "$(brew --prefix)/opt/aegis/bin/aegis" isolation remove --apply`, which still keeps the vault) |
 | rein | everything it wrote into your projects and `~/.claude` |
 | aegis-studio | `~/Library/Application Support/dev.aegis.studio` (preferences only) |
 

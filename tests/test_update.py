@@ -80,7 +80,15 @@ class UpdaterTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         for d in ("Formula", "Casks", "pending"):
-            shutil.copytree(TAP / d, self.tmp / d)
+            if (TAP / d).is_dir():
+                shutil.copytree(TAP / d, self.tmp / d)
+        # Baseline: the desktop cask is not published yet (its template waits in pending/).
+        published = self.tmp / DESKTOP.path
+        template = self.tmp / DESKTOP.template
+        if published.exists():
+            template.parent.mkdir(exist_ok=True)
+            template.write_text(published.read_text())
+            published.unlink()
         # The tests reason from fixed baselines, not from whatever the live tap pins today.
         self.pin(FORJEN, "0.5.0", "https://github.com/luisfarfan/forjen/releases/download/v0.5.0/forjen-v0.5.0-aarch64-apple-darwin.tar.gz")
         self.pin(AEGIS, "2.2.0", "https://github.com/luisfarfan/aegis/releases/download/v2.2.0/aegis-2.2.0-aarch64-apple-darwin.tar.gz")
