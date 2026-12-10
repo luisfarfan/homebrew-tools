@@ -1,0 +1,89 @@
+# Pull-request checks: updater unit tests, then brew style, audit, install and
+# test for every formula and cask the pull request touches.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  updater-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unit tests
+        run: python3 -I -m unittest discover -s tests -v
+
+  brew:
+    runs-on: macos-15 # Apple Silicon
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+
+      - name: brew style
+        run: brew style luisfarfan/tools
+
+      - name: Changed formulae and casks
+        id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=$(git rev-list --max-parents=0 HEAD); fi
+          files=$(git diff --name-only --diff-filter=AM "$BASE" HEAD)
+          f=$(printf '%s\n' "$files" | sed -n 's#^Formula/\(.*\)\.rb$#luisfarfan/tools/\1#p' | xargs)
+          c=$(printf '%s\n' "$files" | sed -n 's#^Casks/\(.*\)\.rb$#luisfarfan/tools/\1#p' | xargs)
+          echo "formulae=$f" >> "$GITHUB_OUTPUT"
+          echo "casks=$c" >> "$GITHUB_OUTPUT"
+
+      - name: brew audit
+        if: steps.changed.outputs.formulae || steps.changed.outputs.casks
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          FORMULAE: ${{ steps.changed.outputs.formulae }}
+          CASKS: ${{ steps.changed.outputs.casks }}
+        run: |
+          # shellcheck disable=SC2086
+          if [ -n "$FORMULAE" ]; then brew audit --strict --online --formula $FORMULAE; fi
+          # shellcheck disable=SC2086
+          if [ -n "$CASKS" ]; then brew audit --strict --online --cask $CASKS; fi
+
+      - name: brew install and test
+        if: steps.changed.outputs.formulae || steps.changed.outputs.casks
+        env:
+          FORMULAE: ${{ steps.changed.outputs.formulae }}
+          CASKS: ${{ steps.changed.outputs.casks }}
+        run: |
+          for f in $FORMULAE; do
+            brew install --formula "$f"
+            brew test "$f"
+          done
+          for c in $CASKS; do
+            brew install --cask "$c"
+          done

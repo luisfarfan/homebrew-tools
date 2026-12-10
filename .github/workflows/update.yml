@@ -1,0 +1,109 @@
+# Bumps formulae and casks to the newest upstream release, but only after the
+# release passes scripts/update.py (all assets, sha256, provenance attestation,
+# no downgrade, no pre-release) AND Homebrew's own style/audit/install/test on
+# Apple Silicon. Then it commits to main as github-actions[bot]. No secrets: the
+# job's own GITHUB_TOKEN reads public releases and pushes to this repository.
+name: update
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  update:
+    runs-on: macos-15 # Apple Silicon
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Find and verify new releases
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rc=0
+          python3 -I scripts/update.py --summary "$RUNNER_TEMP/summary.json" || rc=$?
+          if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then exit "$rc"; fi
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          python3 -I - "$RUNNER_TEMP/summary.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1]))
+          f = [c["name"] for c in s["changed"] if c["kind"] == "formula"]
+          k = [c["name"] for c in s["changed"] if c["kind"] == "cask"]
+          print("formulae=" + " ".join("luisfarfan/tools/" + n for n in f))
+          print("casks=" + " ".join("luisfarfan/tools/" + n for n in k))
+          print("changed=" + ("true" if f or k else ""))
+          print("message=" + ", ".join(f"{c['name']} {c['to']}" for c in s["changed"]))
+          PY
+
+      - name: Set up Homebrew
+        if: steps.update.outputs.changed
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+
+      - name: brew style
+        if: steps.update.outputs.changed
+        run: brew style luisfarfan/tools
+
+      - name: brew audit
+        if: steps.update.outputs.changed
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          FORMULAE: ${{ steps.update.outputs.formulae }}
+          CASKS: ${{ steps.update.outputs.casks }}
+        run: |
+          # shellcheck disable=SC2086
+          if [ -n "$FORMULAE" ]; then brew audit --strict --online --formula $FORMULAE; fi
+          # shellcheck disable=SC2086
+          if [ -n "$CASKS" ]; then brew audit --strict --online --cask $CASKS; fi
+
+      - name: brew install and test
+        if: steps.update.outputs.changed
+        env:
+          FORMULAE: ${{ steps.update.outputs.formulae }}
+          CASKS: ${{ steps.update.outputs.casks }}
+        run: |
+          for f in $FORMULAE; do
+            brew install --formula "$f"
+            brew test "$f"
+          done
+          for c in $CASKS; do
+            brew install --cask "$c"
+          done
+
+      - name: Commit to main
+        if: steps.update.outputs.changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ steps.update.outputs.message }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Formula Casks pending
+          git commit -m "update: $MESSAGE" -m "Verified by scripts/update.py and brew style/audit/install/test on macos-15 (arm64)."
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+
+      - name: Report refused releases
+        if: steps.update.outputs.rc == '3'
+        run: |
+          python3 -I - "$RUNNER_TEMP/summary.json" <<'PY'
+          import json, sys
+          for r in json.load(open(sys.argv[1]))["refused"]:
+              print(f"::error title={r['name']} refused::{r['reason']}")
+          PY
+          exit 1
