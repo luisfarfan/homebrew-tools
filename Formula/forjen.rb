@@ -1,8 +1,8 @@
 class Forjen < Formula
   desc "Engineering discipline for AI-assisted software work"
   homepage "https://github.com/luisfarfan/forjen"
-  url "https://github.com/luisfarfan/forjen/releases/download/v0.11.1/forjen-v0.11.1-aarch64-apple-darwin.tar.gz"
-  sha256 "5d83a6bc79cb32e5d571e60934c7fe2298d2a07728910d6d4679c6a633fd9225"
+  url "https://github.com/luisfarfan/forjen/releases/download/v0.12.0/forjen-v0.12.0-aarch64-apple-darwin.tar.gz"
+  sha256 "a01a4d785173b21bb663856cbfa1f606a843df921744b4d7fa5622336630392a"
   license "Apache-2.0"
 
   # desktop-v* tags in the same repository belong to the forjen-desktop cask
