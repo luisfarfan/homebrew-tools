@@ -1,6 +1,6 @@
 cask "forjen-desktop" do
-  version "0.12.1"
-  sha256 "0fba7406aef836ee6f0baff2f6fb076dbe56606f5f3ebc254b384a586b3d2223"
+  version "0.13.0"
+  sha256 "6b69f7e7db833c4eb93264c967942f0613759d24567033041e2dc72f674de513"
 
   url "https://github.com/luisfarfan/forjen/releases/download/desktop-v#{version}/FORJEN-Desktop-#{version}-aarch64-apple-darwin.app.zip"
   name "FORJEN Desktop"
